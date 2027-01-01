@@ -294,6 +294,17 @@ in the local agent configuration.
 Use `./sync-plugins.sh --help` for options such as `--plugin-parent`,
 `--marketplace-path`, `--marketplace-name`, and `--dry-run`.
 
+### MCP contract tests
+
+These tests compare the NameSignal and MediaOps skills with a real MCP server. They skip each server that you do not select:
+
+```bash
+NAMESIGNAL_MCP_SERVER=/path/to/mcp-server MEDIAOPS_MCP_SERVER=/path/to/mediaops MCP_HOSTED=1 \
+  uv run --with pytest python -m pytest tests/test_mcp_contracts.py
+```
+
+The tests use an invalid identity. They do not sign in, use credits, or start a job.
+
 ## Contributing
 
 See the [contributor guide](CONTRIBUTING.md) for Python helper requirements and examples.
