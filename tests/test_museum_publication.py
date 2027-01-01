@@ -12,7 +12,7 @@ import pytest
 from test_public_install import install, public_export
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGES = ["museum-catalog", "plugins/tyemirov/skills/museum-catalog"]
+PACKAGES = ["museum-catalog", "plugins/mprlab/skills/museum-catalog"]
 CLI_RUNNER = """
 import runpy
 import sys

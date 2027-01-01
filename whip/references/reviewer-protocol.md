@@ -2,7 +2,7 @@
 
 ## Codex installation
 
-`codex/agents/whip_reviewer.toml` is a **deployable custom-agent definition**. The shared Smith installer installs it with the skill. Standalone and plugin installations require the copy step below. Copy it to `.codex/agents/whip_reviewer.toml` in the target repository (or `~/.codex/agents/` for personal use). Current Codex loads custom agents at those paths. No model is pinned; it inherits the parent model and reasoning settings. Review is read-only **by instruction**; custom agent TOML does not enforce separate filesystem permissions. Set parent sandbox policy appropriately.
+`codex/agents/whip_reviewer.toml` is a **deployable custom-agent definition**. The collection installer installs it with the skill. Standalone and plugin installations require the copy step below. Copy it to `.codex/agents/whip_reviewer.toml` in the target repository (or `~/.codex/agents/` for personal use). Current Codex loads custom agents at those paths. No model is pinned; it inherits the parent model and reasoning settings. Review is read-only **by instruction**; custom agent TOML does not enforce separate filesystem permissions. Set parent sandbox policy appropriately.
 
 For substantial rewrites, the parent editor delegates to the named `whip_reviewer` **after** producing the candidate and mechanical report, then waits for the full result. Use a separate fresh agent context and give direct access to all source artifacts. Example prompt:
 

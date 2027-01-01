@@ -25,7 +25,7 @@ Unresolved placement blockers stop file operations.
 
 ## Install and use
 
-Use the [collection installation guide](https://github.com/tyemirov/Smith#local-installation).
+Use the [collection installation guide](https://github.com/MarcoPoloResearchLab/skills#collection-installer).
 Run this command from the collection root:
 
 ```bash
@@ -34,7 +34,7 @@ Run this command from the collection root:
 
 The installer includes [Agent Runtime](../agent-runtime/README.md).
 Give the agent an explicit target folder and the requested operation.
-Select `tyemirov:Tidy Folder` in the Codex plugin, or use `/tidy-folder` in Claude Code.
+Select `mprlab:Tidy Folder` in the Codex plugin, or use `/tidy-folder` in Claude Code.
 Python helpers use `uv` through their script shebangs.
 
 ## Example

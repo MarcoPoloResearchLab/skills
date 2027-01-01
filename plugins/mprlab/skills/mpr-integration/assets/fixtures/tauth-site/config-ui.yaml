@@ -1,0 +1,19 @@
+environments:
+  - description: local
+    origins:
+      - http://localhost:8080
+    auth:
+      tauthUrl: http://localhost:8080
+      tenantId: example
+      logoutPath: /auth/logout
+      sessionPath: /auth/session
+      providers:
+        google:
+          enabled: true
+          clientId: example-google-client-id
+          loginPath: /auth/google
+          noncePath: /auth/nonce
+        apple:
+          enabled: false
+        password:
+          enabled: false

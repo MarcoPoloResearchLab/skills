@@ -1,0 +1,27 @@
+{
+  "name": "namesignal",
+  "version": "0.1.0",
+  "description": "Generate business names and check a name's availability with NameSignal.",
+  "author": {
+    "name": "Marco Polo Research Lab",
+    "url": "https://mprlab.com"
+  },
+  "homepage": "https://mprlab.com",
+  "repository": "https://github.com/MarcoPoloResearchLab/skills",
+  "license": "Apache-2.0",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "NameSignal",
+    "shortDescription": "Generate and check business names",
+    "longDescription": "Generate business names and check a name's availability with NameSignal.",
+    "developerName": "Marco Polo Research Lab",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Use NameSignal to generate and check business names."
+    ]
+  }
+}

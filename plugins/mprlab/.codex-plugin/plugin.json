@@ -1,0 +1,33 @@
+{
+  "name": "mprlab",
+  "version": "0.1.0",
+  "description": "Thirteen agent skills for Marco Polo Research Lab services, technical writing, code review, Git workflows, document regression checks, Gmail cleanup, file organization, and museum photo catalogs.",
+  "author": {
+    "name": "Marco Polo Research Lab",
+    "url": "https://mprlab.com"
+  },
+  "homepage": "https://mprlab.com",
+  "repository": "https://github.com/MarcoPoloResearchLab/skills",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "MPR Lab",
+    "shortDescription": "Skills for MPR Lab services, code, documents, email, and files",
+    "longDescription": "MPR Lab includes NameSignal, MediaOps MCP, MPR Integration, STE Writing, Email Cleanup, Git Commit, Git Release, Museum Catalog for macOS, Review Fix, Simp, Tidy Folder, Whip, and Agent Runtime skills.",
+    "developerName": "Marco Polo Research Lab",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Use NameSignal to generate and check business names.",
+      "Use MPR Lab skills to commit current repo changes.",
+      "Use MPR Lab skills to clean up Gmail safely.",
+      "Use Review Fix to review and fix the current changes with the native Codex reviewer.",
+      "Use Simp to audit a repository for forward-only simplifications.",
+      "Use MPR Lab skills to organize a folder.",
+      "Use Museum Catalog to catalog a museum visit in Apple Photos.",
+      "Use Whip to revise a document and verify that approved content is preserved."
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "ste-writing",
+  "version": "0.1.0",
+  "description": "Write and review technical documents in ASD-STE100 Simplified Technical English.",
+  "author": {
+    "name": "Marco Polo Research Lab",
+    "url": "https://mprlab.com"
+  },
+  "homepage": "https://mprlab.com",
+  "repository": "https://github.com/MarcoPoloResearchLab/skills",
+  "license": "Apache-2.0",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "STE Writing",
+    "shortDescription": "Write technical English with STE checks",
+    "longDescription": "Write and review technical documents in ASD-STE100 Simplified Technical English.",
+    "developerName": "Marco Polo Research Lab",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Use STE Writing to review this technical document without changing its meaning."
+    ]
+  }
+}

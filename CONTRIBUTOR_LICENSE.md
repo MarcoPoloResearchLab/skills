@@ -1,7 +1,7 @@
 # Contributor License Terms
 
 These terms apply to Contributions intentionally submitted for inclusion in
-the `tyemirov/Smith` repository at <https://github.com/tyemirov/Smith> (the "Repository").
+the `MarcoPoloResearchLab/skills` repository at <https://github.com/MarcoPoloResearchLab/skills> (the "Repository").
 
 ## Definitions
 

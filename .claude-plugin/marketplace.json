@@ -1,0 +1,73 @@
+{
+  "name": "mprlab",
+  "description": "Agent skills from Marco Polo Research Lab.",
+  "owner": {
+    "name": "Marco Polo Research Lab",
+    "url": "https://mprlab.com"
+  },
+  "plugins": [
+    {
+      "name": "mprlab",
+      "source": "./",
+      "strict": false,
+      "description": "Agent skills for Marco Polo Research Lab services, technical writing, Git workflows, document regression checks, Gmail cleanup, file organization, and museum photo catalogs.",
+      "homepage": "https://mprlab.com",
+      "repository": "https://github.com/MarcoPoloResearchLab/skills",
+      "category": "productivity",
+      "skills": [
+        "./agent-runtime",
+        "./email-cleanup",
+        "./gitcommit",
+        "./gitrelease",
+        "./mediaops-mcp",
+        "./mpr-integration",
+        "./museum-catalog",
+        "./namesignal",
+        "./simp",
+        "./ste-writing",
+        "./tidy-folder",
+        "./whip"
+      ]
+    },
+    {
+      "name": "namesignal",
+      "source": "./namesignal",
+      "strict": false,
+      "description": "Generate business names and check a name's availability with NameSignal.",
+      "homepage": "https://mprlab.com",
+      "repository": "https://github.com/MarcoPoloResearchLab/skills",
+      "category": "productivity",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "mediaops-mcp",
+      "source": "./mediaops-mcp",
+      "strict": false,
+      "description": "Run media workflows as MediaOps jobs and download the verified output.",
+      "homepage": "https://mprlab.com",
+      "repository": "https://github.com/MarcoPoloResearchLab/skills",
+      "category": "productivity",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "mpr-integration",
+      "source": "./mpr-integration",
+      "strict": false,
+      "description": "Add TAuth, mpr-ui, LLM Proxy, Ledger, or Pingwin to an application and verify the integration.",
+      "homepage": "https://mprlab.com",
+      "repository": "https://github.com/MarcoPoloResearchLab/skills",
+      "category": "productivity",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "ste-writing",
+      "source": "./ste-writing",
+      "strict": false,
+      "description": "Write and review technical documents in ASD-STE100 Simplified Technical English.",
+      "homepage": "https://mprlab.com",
+      "repository": "https://github.com/MarcoPoloResearchLab/skills",
+      "category": "productivity",
+      "license": "Apache-2.0"
+    }
+  ]
+}

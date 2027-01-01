@@ -45,4 +45,4 @@ It rejects conflicts with edited role files before it writes profile changes.
 - The Python renderer requires Python 3.10 or later, `PyYAML`, and `tomli-w`.
 - The renderer reads and formats local configuration data.
 - Model execution and authentication belong to the selected host.
-- Collection installation has separate requirements in the [collection guide](https://github.com/tyemirov/Smith#local-installation).
+- Collection installation has separate requirements in the [collection guide](https://github.com/MarcoPoloResearchLab/skills#collection-installer).

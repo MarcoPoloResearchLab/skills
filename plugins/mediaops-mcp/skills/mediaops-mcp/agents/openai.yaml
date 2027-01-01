@@ -1,0 +1,4 @@
+interface:
+  display_name: "MediaOps MCP"
+  short_description: "Run MediaOps media jobs through MCP"
+  default_prompt: "Use $mediaops-mcp to select a MediaOps workflow, run it as a job, and download the verified output."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "NameSignal"
+  short_description: "Generate and check business names"
+  default_prompt: "Use $namesignal to generate business names from a description or check one name, confirm the price first, and report the returned evidence."

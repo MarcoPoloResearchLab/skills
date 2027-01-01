@@ -1,14 +1,62 @@
 {
-  "name": "agent-skills",
+  "name": "mprlab",
   "interface": {
-    "displayName": "Smith Skills"
+    "displayName": "MPR Lab Skills"
   },
   "plugins": [
     {
-      "name": "tyemirov",
+      "name": "mprlab",
       "source": {
         "source": "local",
-        "path": "./plugins/tyemirov"
+        "path": "./plugins/mprlab"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "namesignal",
+      "source": {
+        "source": "local",
+        "path": "./plugins/namesignal"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "mediaops-mcp",
+      "source": {
+        "source": "local",
+        "path": "./plugins/mediaops-mcp"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "mpr-integration",
+      "source": {
+        "source": "local",
+        "path": "./plugins/mpr-integration"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "ste-writing",
+      "source": {
+        "source": "local",
+        "path": "./plugins/ste-writing"
       },
       "policy": {
         "installation": "AVAILABLE",

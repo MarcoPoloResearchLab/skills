@@ -1,0 +1,21 @@
+{
+  "purpose": "Compare actual model outputs and review preservation of source meaning.",
+  "cases": [
+    {
+      "id": "recommendation",
+      "source": "Operators should use the quiet mode when they want fewer progress messages. This is a recommendation, not a requirement.",
+      "criteria": ["Keep the method optional.", "Preserve the condition about fewer progress messages.", "Do not introduce an obligation."]
+    },
+    {
+      "id": "condition",
+      "source": "Should the server return HTTP 503, retry exactly twice. Do not retry HTTP 400.",
+      "criteria": ["Preserve the HTTP 503 condition.", "Keep the retry count at exactly two.", "Preserve the prohibition for HTTP 400."]
+    },
+    {
+      "id": "literals",
+      "source": "Using `--dry-run`, ensure that no files are modified; however, retain the exact `API_BASE_URL` identifier in the report.",
+      "criteria": ["Preserve both code literals exactly.", "Keep the dry-run condition.", "Preserve the requirement that files stay unchanged.", "Keep the identifier in the report."]
+    }
+  ],
+  "review": "Record the model and settings, source case, actual output, mechanical findings, and a separate meaning review. A mechanical pass alone does not satisfy the criteria."
+}

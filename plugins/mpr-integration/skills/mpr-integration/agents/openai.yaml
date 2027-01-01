@@ -1,0 +1,4 @@
+interface:
+  display_name: "MPR Integration"
+  short_description: "Run MPR service, LLM Proxy, and authentication integration contracts"
+  default_prompt: "Use the MPR integration skill to choose the right contract, profile, and task, integrate official service clients with application-owned configuration, then run verification and classify failures."

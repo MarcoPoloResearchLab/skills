@@ -1,0 +1,27 @@
+{
+  "name": "mediaops-mcp",
+  "version": "0.1.0",
+  "description": "Run media workflows as MediaOps jobs and download the verified output.",
+  "author": {
+    "name": "Marco Polo Research Lab",
+    "url": "https://mprlab.com"
+  },
+  "homepage": "https://mprlab.com",
+  "repository": "https://github.com/MarcoPoloResearchLab/skills",
+  "license": "Apache-2.0",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "MediaOps",
+    "shortDescription": "Run media workflows with MediaOps",
+    "longDescription": "Run media workflows as MediaOps jobs and download the verified output.",
+    "developerName": "Marco Polo Research Lab",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Use MediaOps to run a media workflow and download the output."
+    ]
+  }
+}

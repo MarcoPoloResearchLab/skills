@@ -23,7 +23,7 @@ A message-generation or commit failure stops the workflow and reports the failed
 
 ## Install and use
 
-Use the [collection installation guide](https://github.com/tyemirov/Smith#local-installation).
+Use the [collection installation guide](https://github.com/MarcoPoloResearchLab/skills#collection-installer).
 Install `git` and `gix` before use.
 Run this command from the collection root:
 
@@ -32,7 +32,7 @@ Run this command from the collection root:
 ```
 
 The installer includes [Agent Runtime](../agent-runtime/README.md) for the shared roles.
-Open the target repository and select `tyemirov:Git Commit` in the Codex plugin.
+Open the target repository and select `mprlab:Git Commit` in the Codex plugin.
 For a direct skill installation, use `$Git Commit`.
 In Claude Code, use `/git-commit`.
 

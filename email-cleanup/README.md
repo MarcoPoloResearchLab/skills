@@ -22,7 +22,7 @@ Archive operations require an explicit user choice.
 
 ## Install and use
 
-Use the [collection installation guide](https://github.com/tyemirov/Smith#local-installation).
+Use the [collection installation guide](https://github.com/MarcoPoloResearchLab/skills#collection-installer).
 To install this skill alone, run this command from the collection root:
 
 ```bash
@@ -33,7 +33,7 @@ Connect Gmail with search and read access.
 Label and Trash operations also require the corresponding connector tools.
 With read access alone, the skill supplies search queries and an action plan.
 
-Select `tyemirov:Email Cleanup` in the Codex plugin, or use `/email-cleanup` in Claude Code.
+Select `mprlab:Email Cleanup` in the Codex plugin, or use `/email-cleanup` in Claude Code.
 
 ## Example
 

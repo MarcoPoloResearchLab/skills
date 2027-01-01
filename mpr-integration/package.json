@@ -1,0 +1,7 @@
+{
+  "name": "mpr-integration-fixture-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {"test": "node --test tests/tauth-browser.test.mjs"},
+  "devDependencies": {"puppeteer": "25.10.0"}
+}
