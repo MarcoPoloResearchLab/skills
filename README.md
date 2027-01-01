@@ -8,6 +8,7 @@ Use them to work with Marco Polo Research Lab services, ship code, and organize 
 - [Compatibility and prerequisites](#compatibility-and-prerequisites)
 - [Usage examples](#usage-examples)
 - [Skill development](#skill-development)
+- [License](#license)
 
 ## Skills
 
@@ -296,3 +297,13 @@ Use `./sync-plugins.sh --help` for options such as `--plugin-parent`,
 ## Contributing
 
 See the [contributor guide](CONTRIBUTING.md) for Python helper requirements and examples.
+
+## License
+
+| Skills | License | Licensor |
+|---|---|---|
+| NameSignal, MediaOps MCP, MPR Integration, STE Writing | [Apache License 2.0](namesignal/LICENSE). Commercial use is permitted. | Marco Polo Research Lab LLC |
+| All other skills and repository files | [PolyForm Noncommercial 1.0.0](LICENSE). See [commercial licensing](COMMERCIAL_LICENSE.md). | Vadym Temirov |
+
+The `LICENSE` and `NOTICE` files in each Apache-licensed skill directory control that directory and its copies in `plugins/`.
+The product names, service accounts, and hosted services have separate terms.

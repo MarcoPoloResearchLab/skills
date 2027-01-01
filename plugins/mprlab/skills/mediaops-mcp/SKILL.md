@@ -1,6 +1,7 @@
 ---
 name: mediaops-mcp
 description: "Use when operating MediaOps through a configured Model Context Protocol server: read the workflow catalog, upload input assets, create and follow media jobs, and download verified output assets."
+license: Apache-2.0
 deployment:
   include:
   - all

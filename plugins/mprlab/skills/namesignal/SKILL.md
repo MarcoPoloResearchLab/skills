@@ -1,6 +1,7 @@
 ---
 name: namesignal
 description: Generate business names and check a name's availability with NameSignal. Use for business or brand naming, a check of one existing name, saved search results, and NameSignal account settings or prices through the NameSignal MCP server.
+license: Apache-2.0
 deployment:
   include:
   - all

@@ -9,6 +9,8 @@ All notable changes to this project will be documented in this file.
   Research Lab services.
 - Move the collection to `MarcoPoloResearchLab/skills`, rename the plugin to
   `mprlab`, add a plugin for each product skill, and add Claude Code packages.
+- License the NameSignal, MediaOps MCP, MPR Integration, and STE Writing skills
+  under Apache-2.0. The other skills keep the PolyForm Noncommercial license.
 - Add the STE Writing skill with its own review commands for Simplified
   Technical English.
 - Add the portable Simp repository simplification skill for Codex, Claude Code,

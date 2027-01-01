@@ -77,6 +77,21 @@ def test_claude_collection_matches_the_deployment_headers() -> None:
     assert offered == permitted
 
 
+def test_only_service_skills_use_the_apache_license() -> None:
+    for document in ROOT.glob("*/SKILL.md"):
+        directory = document.parent
+        declared = yaml.safe_load(document.read_text().split("---\n")[1]).get("license")
+        if directory.name not in SERVICE_SKILLS:
+            assert declared != "Apache-2.0", directory.name
+            continue
+        assert declared == "Apache-2.0"
+        assert "Apache License\n" in (directory / "LICENSE").read_text()
+        assert "Copyright 2026 Marco Polo Research Lab LLC" in (directory / "NOTICE").read_text()
+        assert directory.name in (ROOT / "NOTICE").read_text()
+        manifest = json.loads((ROOT / "plugins" / directory.name / ".codex-plugin/plugin.json").read_text())
+        assert manifest["license"] == "Apache-2.0"
+
+
 def test_no_document_names_the_previous_repository() -> None:
     previous = re.compile(rb"tyemirov/(Smith|agentSkills)|plugins/tyemirov/|`tyemirov:")
     for name, content in tracked_files(ROOT).items():

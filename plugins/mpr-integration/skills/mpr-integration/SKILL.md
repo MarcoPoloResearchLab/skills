@@ -1,6 +1,7 @@
 ---
 name: mpr-integration
 description: Use when Codex needs to evaluate, repair, or scaffold integrations for Marco Polo Research Lab tools from explicit contracts, app profiles, seeded tasks, fixtures, verification scripts, or reusable login verification scaffolds. Trigger for black-box integration testing, seeded misconfiguration repair, contract drift checks, or reusable integration workflows for tools such as TAuth, `mpr-ui`, LLM Proxy, Ledger, or Pingwin.
+license: Apache-2.0
 deployment:
   include:
   - all

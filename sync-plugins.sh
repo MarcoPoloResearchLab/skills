@@ -323,6 +323,7 @@ for name, package in packages.items():
         "author": {"name": DEVELOPER, "url": WEBSITE},
         "homepage": WEBSITE,
         "repository": REPOSITORY,
+        **({"license": "Apache-2.0"} if name in PRODUCTS else {}),
         "skills": "./skills/",
         "interface": {
             "displayName": package["display"],
@@ -360,6 +361,7 @@ write(Path(claude_marketplace).expanduser(), {
         "homepage": WEBSITE,
         "repository": REPOSITORY,
         "category": category.lower(),
+        **({"license": "Apache-2.0"} if name in PRODUCTS else {}),
         **({"skills": [f"./{skill}" for skill in skills if skill not in CODEX_ONLY]} if name == plugin_name else {}),
     } for name, package in packages.items()],
 })

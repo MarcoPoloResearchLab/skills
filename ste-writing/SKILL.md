@@ -1,6 +1,7 @@
 ---
 name: ste-writing
 description: Write and review English technical documents in ASD-STE100 Simplified Technical English with local dictionary lookup and automated checks. Use for technical documentation when STE is required.
+license: Apache-2.0
 deployment:
   include:
   - all
