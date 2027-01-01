@@ -1,4 +1,4 @@
-"""Protect the publication boundary of the skills that use MPR Lab services."""
+"""Protect the publication boundary of the skills that came from the private collection."""
 from __future__ import annotations
 
 import os
@@ -10,12 +10,13 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 BUNDLE = ROOT / "plugins/tyemirov/skills"
-SERVICE_SKILLS = ("mediaops-mcp", "mpr-integration", "namesignal")
+SERVICE_SKILLS = ("mediaops-mcp", "mpr-integration", "namesignal", "ste-writing")
 PUBLIC_CONTRACTS = {"ledger.md", "llm-proxy.md", "mpr-ui.md", "pingwin.md", "tauth.md"}
 PRIVATE_REFERENCES = re.compile(
     r"/Users/|/tmp/smith|MarcoPoloResearchLab/(Smith|NameSignal|MediaOps|CreativeDirector)\b"
     r"|docs/integrations/mcp\.md|mediaops-mcp-spec|mirror_(status|search|sanity)|BrightData|Bright Data"
     r"|contracts/(crawler|scraper|billing|dictator)\.md"
+    r"|mprlab-governor|MPRLAB_GOVERNOR"
 )
 
 

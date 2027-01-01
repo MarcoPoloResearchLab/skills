@@ -1,0 +1,162 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = []
+# ///
+"""Retrieve and verify the official ASD-STE100 Issue 9 reference."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import sys
+import tempfile
+import urllib.error
+import urllib.request
+from pathlib import Path
+from urllib.parse import urlparse
+
+
+ISSUE = "9"
+ISSUE_DATE = "2025-01-15"
+REFERENCE_URL = "https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf"
+REFERENCE_FILENAME = "ASD-STE100_ISSUE9.pdf"
+EXPECTED_SHA256 = "d1f4ea9e7cd6e46b47aa9057209f99e78c0e9cfc4e27a5b07895b05c1a166431"
+MAXIMUM_BYTES = 10_000_000
+DOWNLOAD_CHUNK_BYTES = 64 * 1024
+
+
+class ReferenceError(RuntimeError):
+    """Report an invalid or unavailable official reference."""
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Cache and verify the official ASD-STE100 Issue 9 PDF for agent-owned review."
+    )
+    parser.add_argument(
+        "--cache-dir",
+        type=Path,
+        help="Cache directory. Defaults to STE_REFERENCE_CACHE, XDG cache, or ~/.cache.",
+    )
+    parser.add_argument("--refresh", action="store_true", help="Download and verify the official PDF again.")
+    parser.add_argument("--json", action="store_true", help="Emit machine-readable JSON.")
+    return parser.parse_args()
+
+
+def default_cache_dir() -> Path:
+    configured = os.environ.get("STE_REFERENCE_CACHE")
+    if configured:
+        return Path(configured).expanduser()
+
+    xdg_cache = os.environ.get("XDG_CACHE_HOME")
+    cache_root = Path(xdg_cache).expanduser() if xdg_cache else Path.home() / ".cache"
+    return cache_root / "ste-writing" / "asd-ste100" / "issue-9"
+
+
+def file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as source:
+        for chunk in iter(lambda: source.read(DOWNLOAD_CHUNK_BYTES), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def verify_reference(path: Path) -> str:
+    if not path.is_file():
+        raise ReferenceError(f"Reference does not exist: {path}")
+    with path.open("rb") as source:
+        if source.read(5) != b"%PDF-":
+            raise ReferenceError(f"Reference is not a PDF: {path}")
+    digest = file_sha256(path)
+    if digest != EXPECTED_SHA256:
+        raise ReferenceError(
+            f"Reference SHA-256 is {digest}; expected {EXPECTED_SHA256}. "
+            "Do not use an unverified standard."
+        )
+    return digest
+
+
+def download_reference(destination: Path) -> str:
+    request = urllib.request.Request(
+        REFERENCE_URL,
+        headers={"User-Agent": "ste-writing/ASD-STE100-reference"},
+    )
+    temporary_path: Path | None = None
+    try:
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(
+            dir=destination.parent,
+            prefix=f".{REFERENCE_FILENAME}.",
+            delete=False,
+        ) as temporary:
+            temporary_path = Path(temporary.name)
+            with urllib.request.urlopen(request, timeout=60) as response:
+                source_host = urlparse(response.geturl()).hostname
+                if source_host not in {"asd-ste100.org", "www.asd-ste100.org"}:
+                    raise ReferenceError(f"Official source redirected to an unapproved host: {source_host}")
+                declared_size = response.headers.get("Content-Length")
+                if declared_size and int(declared_size) > MAXIMUM_BYTES:
+                    raise ReferenceError("Official reference exceeds the permitted download size.")
+                total_bytes = 0
+                while chunk := response.read(DOWNLOAD_CHUNK_BYTES):
+                    total_bytes += len(chunk)
+                    if total_bytes > MAXIMUM_BYTES:
+                        raise ReferenceError("Official reference exceeds the permitted download size.")
+                    temporary.write(chunk)
+
+        digest = verify_reference(temporary_path)
+        temporary_path.replace(destination)
+        return digest
+    except (OSError, urllib.error.URLError, ValueError) as error:
+        raise ReferenceError(f"Cannot retrieve the official ASD-STE100 reference: {error}") from error
+    finally:
+        if temporary_path is not None and temporary_path.exists():
+            temporary_path.unlink()
+
+
+def prepare_reference(cache_dir: Path, refresh: bool) -> tuple[Path, str]:
+    destination = cache_dir.expanduser().resolve() / REFERENCE_FILENAME
+    if destination.exists() and not refresh:
+        try:
+            return destination, verify_reference(destination)
+        except ReferenceError:
+            pass
+    return destination, download_reference(destination)
+
+
+def reference_payload(path: Path, digest: str) -> dict[str, object]:
+    return {
+        "dictionary_part": 2,
+        "issue": ISSUE,
+        "issue_date": ISSUE_DATE,
+        "path": str(path),
+        "producer_review_required": True,
+        "sha256": digest,
+        "source_url": REFERENCE_URL,
+        "writing_rules_part": 1,
+    }
+
+
+def main() -> int:
+    args = parse_args()
+    try:
+        path, digest = prepare_reference(args.cache_dir or default_cache_dir(), args.refresh)
+    except ReferenceError as error:
+        print(f"Error: {error}", file=sys.stderr)
+        return 1
+
+    payload = reference_payload(path, digest)
+    if args.json:
+        print(json.dumps(payload, indent=2, sort_keys=True))
+    else:
+        print(f"ASD-STE100 Issue {ISSUE} reference: {path}")
+        print(f"Verified SHA-256: {digest}")
+        print("The producing agent owns the Part 1 writing-rule and Part 2 dictionary review.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

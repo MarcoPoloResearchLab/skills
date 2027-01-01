@@ -1,6 +1,6 @@
 # Smith
 
-Smith provides twelve agent skills for Codex, Claude Code, and Antigravity CLI.
+Smith provides thirteen agent skills for Codex, Claude Code, and Antigravity CLI.
 Use them to work with Marco Polo Research Lab services, ship code, and organize documents, mail, and photos.
 
 - [Skills](#skills)
@@ -36,6 +36,7 @@ These skills use [Marco Polo Research Lab](https://mprlab.com) products. Each pr
 | Skill | What it does and when to use it | Codex | Claude Code |
 |---|---|---|---|
 | [Whip](whip/README.md) | Revise or restructure documents while preserving approved facts, decisions, and citations. | `tyemirov:whip` | `/whip` |
+| [STE Writing](ste-writing/SKILL.md) | Write and review technical documents in ASD-STE100 Simplified Technical English. | `tyemirov:ste-writing` | `/ste-writing` |
 | [Email Cleanup](email-cleanup/README.md) | Review and sort a crowded Gmail mailbox while protecting important records and active conversations. | `tyemirov:Email Cleanup` | `/email-cleanup` |
 | [Tidy Folder](tidy-folder/README.md) | Organize cluttered folders by subject or project so files are easier to find. | `tyemirov:Tidy Folder` | `/tidy-folder` |
 | [Museum Catalog (macOS only)](museum-catalog/SKILL.md) | Identify museum artworks, add concise metadata in Apple Photos, and separate family, artwork, and architecture photos. | `tyemirov:museum-catalog` | `/museum-catalog` |
@@ -135,6 +136,7 @@ These requirements come from the source. Platform execution evidence remains spe
 | [Museum Catalog](museum-catalog/SKILL.md#compatibility-and-prerequisites) | Python, JXA, and Swift helpers | macOS only. Photos automation, Python 3.10+, `uv`, `osascript`, `sips`. OCR adds Swift and Apple frameworks. |
 | [Review Fix](review-fix/SKILL.md#compatibility-and-prerequisites) | Python helper | Codex CLI with `codex exec review`. `--pr` adds `gh`, an open pull request, and a clean tree. |
 | [Simp](simp/SKILL.md#compatibility-and-prerequisites) | Instructions | Repository-specific tools. Apply mode needs an independent verifier. |
+| [STE Writing](ste-writing/SKILL.md#reference) | Python review commands | `uv`, Python 3.11+. The first reference command downloads the official PDF. Changed-prose review needs Git. |
 | [Tidy Folder](tidy-folder/SKILL.md#compatibility-and-prerequisites) | Python helpers | Python 3.10+, `uv`, declared scanner packages, and shebang execution. OCR, media, and vision add dependencies. `mdls` is macOS-specific. |
 | [Whip](whip/SKILL.md#compatibility-and-prerequisites) | Python text checkers | Python 3.10+, `uv`. Substantial revisions need independent review. Native documents need editor or API access. |
 | [MediaOps MCP](mediaops-mcp/SKILL.md#prerequisites) | Instructions | Configured MediaOps MCP server, API bearer authentication, and network access. |

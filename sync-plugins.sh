@@ -171,6 +171,7 @@ museum-catalog
 namesignal
 review-fix
 simp
+ste-writing
 tidy-folder
 whip
 EOF
@@ -249,7 +250,7 @@ manifest_path, plugin_name, plugin_display_name, category = sys.argv[1:]
 payload = {
     "name": plugin_name,
     "version": "0.1.0",
-    "description": "Smith: twelve agent skills for Marco Polo Research Lab services, code review, Git workflows, document regression checks, Gmail cleanup, file organization, and museum photo catalogs.",
+    "description": "Smith: thirteen agent skills for Marco Polo Research Lab services, technical writing, code review, Git workflows, document regression checks, Gmail cleanup, file organization, and museum photo catalogs.",
     "author": {
         "name": "Tyemirov",
     },
@@ -259,7 +260,7 @@ payload = {
         "shortDescription": "Skills for MPR Lab services, code, documents, email, and files",
         "longDescription": (
             "Smith includes NameSignal, MediaOps MCP, MPR Integration, Email Cleanup, "
-            "Git Commit, Git Release, Museum Catalog for macOS, Review Fix, Simp, Tidy Folder, Whip, and Agent Runtime skills."
+            "Git Commit, Git Release, Museum Catalog for macOS, Review Fix, Simp, STE Writing, Tidy Folder, Whip, and Agent Runtime skills."
         ),
         "developerName": "Tyemirov",
         "category": category,

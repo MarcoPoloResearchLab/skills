@@ -1,0 +1,4 @@
+interface:
+  display_name: "Simplified Technical English"
+  short_description: "Write technical English with STE checks"
+  default_prompt: "Use $ste-writing to revise this technical document and review its language without changing its meaning."
