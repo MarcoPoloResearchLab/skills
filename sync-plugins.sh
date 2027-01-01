@@ -165,7 +165,10 @@ agent-runtime
 email-cleanup
 gitcommit
 gitrelease
+mediaops-mcp
+mpr-integration
 museum-catalog
+namesignal
 review-fix
 simp
 tidy-folder
@@ -246,16 +249,16 @@ manifest_path, plugin_name, plugin_display_name, category = sys.argv[1:]
 payload = {
     "name": plugin_name,
     "version": "0.1.0",
-    "description": "Smith: nine agent skills for code review, Git workflows, document regression checks, Gmail cleanup, file organization, and museum photo catalogs.",
+    "description": "Smith: twelve agent skills for Marco Polo Research Lab services, code review, Git workflows, document regression checks, Gmail cleanup, file organization, and museum photo catalogs.",
     "author": {
         "name": "Tyemirov",
     },
     "skills": "./skills/",
     "interface": {
         "displayName": plugin_display_name,
-        "shortDescription": "Skills for code, documents, email, files, and museum photos",
+        "shortDescription": "Skills for MPR Lab services, code, documents, email, and files",
         "longDescription": (
-            "Smith includes Email Cleanup, "
+            "Smith includes NameSignal, MediaOps MCP, MPR Integration, Email Cleanup, "
             "Git Commit, Git Release, Museum Catalog for macOS, Review Fix, Simp, Tidy Folder, Whip, and Agent Runtime skills."
         ),
         "developerName": "Tyemirov",
@@ -265,6 +268,7 @@ payload = {
             "Write",
         ],
         "defaultPrompt": [
+            "Use NameSignal to generate and check business names.",
             "Use Tyemirov skills to commit current repo changes.",
             "Use Tyemirov skills to clean up Gmail safely.",
             "Use Review Fix to review and fix the current changes with the native Codex reviewer.",

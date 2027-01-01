@@ -5,6 +5,8 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Features
+- Add the NameSignal, MediaOps MCP, and MPR Integration skills for Marco Polo
+  Research Lab services.
 - Add the portable Simp repository simplification skill for Codex, Claude Code,
   Gemini CLI, and Antigravity with a forward-only current-functionality
   contract.

@@ -1,15 +1,15 @@
 {
   "name": "tyemirov",
   "version": "0.1.0",
-  "description": "Smith: nine agent skills for code review, Git workflows, document regression checks, Gmail cleanup, file organization, and museum photo catalogs.",
+  "description": "Smith: twelve agent skills for Marco Polo Research Lab services, code review, Git workflows, document regression checks, Gmail cleanup, file organization, and museum photo catalogs.",
   "author": {
     "name": "Tyemirov"
   },
   "skills": "./skills/",
   "interface": {
     "displayName": "Smith",
-    "shortDescription": "Skills for code, documents, email, files, and museum photos",
-    "longDescription": "Smith includes Email Cleanup, Git Commit, Git Release, Museum Catalog for macOS, Review Fix, Simp, Tidy Folder, Whip, and Agent Runtime skills.",
+    "shortDescription": "Skills for MPR Lab services, code, documents, email, and files",
+    "longDescription": "Smith includes NameSignal, MediaOps MCP, MPR Integration, Email Cleanup, Git Commit, Git Release, Museum Catalog for macOS, Review Fix, Simp, Tidy Folder, Whip, and Agent Runtime skills.",
     "developerName": "Tyemirov",
     "category": "Productivity",
     "capabilities": [
@@ -17,6 +17,7 @@
       "Write"
     ],
     "defaultPrompt": [
+      "Use NameSignal to generate and check business names.",
       "Use Tyemirov skills to commit current repo changes.",
       "Use Tyemirov skills to clean up Gmail safely.",
       "Use Review Fix to review and fix the current changes with the native Codex reviewer.",

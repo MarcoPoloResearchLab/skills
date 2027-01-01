@@ -1,0 +1,74 @@
+"""Protect the publication boundary of the skills that use MPR Lab services."""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+import re
+import subprocess
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+BUNDLE = ROOT / "plugins/tyemirov/skills"
+SERVICE_SKILLS = ("mediaops-mcp", "mpr-integration", "namesignal")
+PUBLIC_CONTRACTS = {"ledger.md", "llm-proxy.md", "mpr-ui.md", "pingwin.md", "tauth.md"}
+PRIVATE_REFERENCES = re.compile(
+    r"/Users/|/tmp/smith|MarcoPoloResearchLab/(Smith|NameSignal|MediaOps|CreativeDirector)\b"
+    r"|docs/integrations/mcp\.md|mediaops-mcp-spec|mirror_(status|search|sanity)|BrightData|Bright Data"
+    r"|contracts/(crawler|scraper|billing|dictator)\.md"
+)
+
+
+def tracked_files(directory: Path) -> dict[str, bytes]:
+    """Return the publishable files below a skill directory."""
+    output = subprocess.run(
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", str(directory)],
+        cwd=ROOT, capture_output=True, text=True, check=True,
+    ).stdout
+    paths = [ROOT / name for name in output.split("\0") if name]
+    return {str(path.relative_to(directory)): path.read_bytes() for path in paths if path.is_file()}
+
+
+@pytest.mark.parametrize("skill", SERVICE_SKILLS)
+def test_service_skill_contains_no_private_reference(skill: str) -> None:
+    files = tracked_files(ROOT / skill)
+    assert "SKILL.md" in files
+    for name, content in files.items():
+        match = PRIVATE_REFERENCES.search(content.decode("utf-8"))
+        assert match is None, f"{skill}/{name}: {match.group()}"
+
+
+@pytest.mark.parametrize("skill", SERVICE_SKILLS)
+def test_plugin_bundle_matches_source(skill: str) -> None:
+    source = tracked_files(ROOT / skill)
+    assert source
+    assert tracked_files(BUNDLE / skill) == source
+
+
+def test_integration_publishes_only_service_contracts() -> None:
+    contracts = ROOT / "mpr-integration/references/contracts"
+    assert {path.name for path in contracts.glob("*.md")} == PUBLIC_CONTRACTS
+
+
+@pytest.mark.parametrize("skill", SERVICE_SKILLS)
+def test_local_links_resolve(skill: str) -> None:
+    for name, content in tracked_files(ROOT / skill).items():
+        if not name.endswith(".md"):
+            continue
+        for target in re.findall(r"\]\((?!https?://|#|mailto:)([^)#]+)", content.decode("utf-8")):
+            assert ((ROOT / skill / name).parent / target).exists(), f"{skill}/{name}: {target}"
+
+
+@pytest.mark.parametrize("skill", SERVICE_SKILLS)
+def test_installer_links_service_skill(tmp_path: Path, skill: str) -> None:
+    commands = tmp_path / "commands"
+    commands.mkdir()
+    (commands / "codex").symlink_to("/usr/bin/true")
+    result = subprocess.run(
+        [str(ROOT / "install-skills"), "--target", "codex", "--codex-home", str(tmp_path / "profile"),
+         "--bin-dir", str(tmp_path / "bin"), "--skill", skill],
+        env={**os.environ, "PATH": str(commands) + os.pathsep + os.environ["PATH"]},
+        capture_output=True, text=True, check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert (tmp_path / "profile/skills" / skill).resolve() == ROOT / skill
