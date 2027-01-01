@@ -1,6 +1,6 @@
-# Smith
+# MPR Lab Skills
 
-Smith provides thirteen agent skills for Codex, Claude Code, and Antigravity CLI.
+This repository provides thirteen agent skills for Codex, Claude Code, and Antigravity CLI.
 Use them to work with Marco Polo Research Lab services, ship code, and organize documents, mail, and photos.
 
 - [Skills](#skills)
@@ -17,48 +17,73 @@ These skills use [Marco Polo Research Lab](https://mprlab.com) products. Each pr
 
 | Skill | What it does and when to use it | Codex | Claude Code |
 |---|---|---|---|
-| [NameSignal](namesignal/SKILL.md) | Generate business names and check a name's availability with [NameSignal](https://namesignal.mprlab.com). | `tyemirov:namesignal` | `/namesignal` |
-| [MediaOps MCP](mediaops-mcp/SKILL.md) | Run media workflows as MediaOps jobs and download the verified output. | `tyemirov:mediaops-mcp` | `/mediaops-mcp` |
-| [MPR Integration](mpr-integration/SKILL.md) | Add TAuth, `mpr-ui`, LLM Proxy, Ledger, or Pingwin to an application and verify the integration. | `tyemirov:mpr-integration` | `/mpr-integration` |
+| [NameSignal](namesignal/SKILL.md) | Generate business names and check a name's availability with [NameSignal](https://namesignal.mprlab.com). | `mprlab:namesignal` | `/namesignal` |
+| [MediaOps MCP](mediaops-mcp/SKILL.md) | Run media workflows as MediaOps jobs and download the verified output. | `mprlab:mediaops-mcp` | `/mediaops-mcp` |
+| [MPR Integration](mpr-integration/SKILL.md) | Add TAuth, `mpr-ui`, LLM Proxy, Ledger, or Pingwin to an application and verify the integration. | `mprlab:mpr-integration` | `/mpr-integration` |
 
 ### Code and Git
 
 | Skill | What it does and when to use it | Codex | Claude Code |
 |---|---|---|---|
-| [Git Commit](gitcommit/README.md) | Validate repository changes, generate a commit message, and commit or push when the work is ready. | `tyemirov:Git Commit` | `/git-commit` |
-| [Git Release](gitrelease/README.md) | Prepare and publish verified artifacts when a repository is ready for release. | `tyemirov:Git Release` | `/git-release` |
-| [Review Fix](review-fix/README.md) | Run the native Codex reviewer, validate findings, fix confirmed defects with regression tests, and re-review until clean or stopped. | `tyemirov:Review Fix` | Codex only |
-| [Simp](simp/README.md) | Audit or simplify complex code while preserving current supported functionality. | `tyemirov:simp` | `/simp` |
-| [Agent Runtime](agent-runtime/README.md) | Supply shared roles and host configuration when skills need delegation or independent review. | `tyemirov:agent-runtime` | `/agent-runtime` |
+| [Git Commit](gitcommit/README.md) | Validate repository changes, generate a commit message, and commit or push when the work is ready. | `mprlab:Git Commit` | `/git-commit` |
+| [Git Release](gitrelease/README.md) | Prepare and publish verified artifacts when a repository is ready for release. | `mprlab:Git Release` | `/git-release` |
+| [Review Fix](review-fix/README.md) | Run the native Codex reviewer, validate findings, fix confirmed defects with regression tests, and re-review until clean or stopped. | `mprlab:Review Fix` | Codex only |
+| [Simp](simp/README.md) | Audit or simplify complex code while preserving current supported functionality. | `mprlab:simp` | `/simp` |
+| [Agent Runtime](agent-runtime/README.md) | Supply shared roles and host configuration when skills need delegation or independent review. | `mprlab:agent-runtime` | `/agent-runtime` |
 
 ### Documents, mail, and files
 
 | Skill | What it does and when to use it | Codex | Claude Code |
 |---|---|---|---|
-| [Whip](whip/README.md) | Revise or restructure documents while preserving approved facts, decisions, and citations. | `tyemirov:whip` | `/whip` |
-| [STE Writing](ste-writing/SKILL.md) | Write and review technical documents in ASD-STE100 Simplified Technical English. | `tyemirov:ste-writing` | `/ste-writing` |
-| [Email Cleanup](email-cleanup/README.md) | Review and sort a crowded Gmail mailbox while protecting important records and active conversations. | `tyemirov:Email Cleanup` | `/email-cleanup` |
-| [Tidy Folder](tidy-folder/README.md) | Organize cluttered folders by subject or project so files are easier to find. | `tyemirov:Tidy Folder` | `/tidy-folder` |
-| [Museum Catalog (macOS only)](museum-catalog/SKILL.md) | Identify museum artworks, add concise metadata in Apple Photos, and separate family, artwork, and architecture photos. | `tyemirov:museum-catalog` | `/museum-catalog` |
+| [Whip](whip/README.md) | Revise or restructure documents while preserving approved facts, decisions, and citations. | `mprlab:whip` | `/whip` |
+| [STE Writing](ste-writing/SKILL.md) | Write and review technical documents in ASD-STE100 Simplified Technical English. | `mprlab:ste-writing` | `/ste-writing` |
+| [Email Cleanup](email-cleanup/README.md) | Review and sort a crowded Gmail mailbox while protecting important records and active conversations. | `mprlab:Email Cleanup` | `/email-cleanup` |
+| [Tidy Folder](tidy-folder/README.md) | Organize cluttered folders by subject or project so files are easier to find. | `mprlab:Tidy Folder` | `/tidy-folder` |
+| [Museum Catalog (macOS only)](museum-catalog/SKILL.md) | Identify museum artworks, add concise metadata in Apple Photos, and separate family, artwork, and architecture photos. | `mprlab:museum-catalog` | `/museum-catalog` |
 
 ## Installation
 
-Use the Codex plugin for Codex only. Use the collection installer for any supported agent.
+Use a plugin for Codex or Claude Code. Use the collection installer for any supported agent.
+
+| Plugin | Contents |
+|---|---|
+| `mprlab` | All skills. In Claude Code, this plugin does not contain Review Fix. |
+| `namesignal` | NameSignal only. |
+| `mediaops-mcp` | MediaOps MCP only. |
+| `mpr-integration` | MPR Integration only. |
+| `ste-writing` | STE Writing only. |
+
+Install `mprlab`, or install the single skills that you need. The `mprlab` plugin already contains them.
 
 ### Codex plugin
 
-Install the Smith marketplace from GitHub:
+Add the marketplace from GitHub, and then install a plugin:
 
 ```bash
-codex plugin marketplace add tyemirov/Smith --ref master
-codex plugin add tyemirov@agent-skills
+codex plugin marketplace add MarcoPoloResearchLab/skills --ref master
+codex plugin add mprlab@mprlab
 ```
 
-The plugin display name is **Smith**. Its stable identifier and skill namespace are `tyemirov`.
+For one product, use its plugin name, such as `namesignal@mprlab`.
+
+The previous name of this plugin was `tyemirov@agent-skills`. If you have it, remove it and install `mprlab@mprlab`.
 This GitHub marketplace is separate from the universal public plugin directory.
 Directory publication requires [submission and approval](https://developers.openai.com/plugins/deploy/submission).
 
 The installed skills use the names in the Codex column of the skill tables.
+
+### Claude Code plugin
+
+Add the marketplace from GitHub, and then install a plugin:
+
+```bash
+claude plugin marketplace add MarcoPoloResearchLab/skills
+claude plugin install mprlab@mprlab
+```
+
+For one product, use its plugin name, such as `namesignal@mprlab`.
+Claude Code puts the plugin name before the skill name, such as `/mprlab:simp`.
+The commands in the Claude Code column of the skill tables apply to the collection installer.
 
 ### Collection installer
 
@@ -70,8 +95,8 @@ The installer declares its PyYAML and tomli-w dependencies in inline metadata.
 Clone the public repository once:
 
 ```bash
-git clone https://github.com/tyemirov/Smith.git agentSkills
-cd agentSkills
+git clone https://github.com/MarcoPoloResearchLab/skills.git
+cd skills
 ```
 
 Install all skills, shared roles, and bundled Codex reviewers with one command:
@@ -249,22 +274,21 @@ Declare exactly one of `include` or `exclude` with a nonempty list of distinct n
 Missing declarations, unknown agents, and invalid fields stop installation before target changes.
 Duplicate skill directory names across collections also stop installation.
 
-### Codex plugin bundle
+### Plugin packages
 
-This repository is a Codex plugin marketplace with two checked-in parts:
+This repository is a plugin marketplace for Codex and Claude Code:
 
-- `./.agents/plugins/marketplace.json`
-- `./plugins/tyemirov`
+- `./.agents/plugins/marketplace.json` lists the Codex packages in `./plugins/`.
+- `./.claude-plugin/marketplace.json` lists the source skill directories for Claude Code.
 
-Regenerate the checked-in plugin bundle from the source skill directories:
+Regenerate the checked-in packages and marketplaces from the source skill directories:
 
 ```bash
 ./sync-plugins.sh
 ```
 
-By default, this only updates repository files under `./plugins/` and
-`./.agents/plugins/marketplace.json`. It does not register or install anything
-in the local Codex configuration.
+By default, this only updates these repository files. It does not register or install anything
+in the local agent configuration.
 
 Use `./sync-plugins.sh --help` for options such as `--plugin-parent`,
 `--marketplace-path`, `--marketplace-name`, and `--dry-run`.

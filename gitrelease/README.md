@@ -23,7 +23,7 @@ Each phase requires the corresponding user request.
 
 ## Install and use
 
-Use the [collection installation guide](https://github.com/tyemirov/Smith#local-installation).
+Use the [collection installation guide](https://github.com/MarcoPoloResearchLab/skills#collection-installer).
 Run this command from the collection root:
 
 ```bash
@@ -34,7 +34,7 @@ The installer includes [Agent Runtime](../agent-runtime/README.md).
 The target repository must define the documented lifecycle targets and required artifact tools.
 Publication also requires access to the selected remote destinations.
 
-Select `tyemirov:Git Release` in the Codex plugin, or use `$Git Release` after direct installation.
+Select `mprlab:Git Release` in the Codex plugin, or use `$Git Release` after direct installation.
 In Claude Code, use `/git-release`.
 
 ## Example

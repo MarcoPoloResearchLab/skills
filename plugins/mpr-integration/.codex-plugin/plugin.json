@@ -1,0 +1,26 @@
+{
+  "name": "mpr-integration",
+  "version": "0.1.0",
+  "description": "Add TAuth, mpr-ui, LLM Proxy, Ledger, or Pingwin to an application and verify the integration.",
+  "author": {
+    "name": "Marco Polo Research Lab",
+    "url": "https://mprlab.com"
+  },
+  "homepage": "https://mprlab.com",
+  "repository": "https://github.com/MarcoPoloResearchLab/skills",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "MPR Integration",
+    "shortDescription": "Integrate and verify MPR Lab services",
+    "longDescription": "Add TAuth, mpr-ui, LLM Proxy, Ledger, or Pingwin to an application and verify the integration.",
+    "developerName": "Marco Polo Research Lab",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Use MPR Integration to add TAuth to this application and verify the login."
+    ]
+  }
+}

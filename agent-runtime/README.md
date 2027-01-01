@@ -31,7 +31,7 @@ A governance receipt records the source package and generated file hashes.
 
 ## Install and use
 
-Use the [collection installation guide](https://github.com/tyemirov/Smith#local-installation).
+Use the [collection installation guide](https://github.com/MarcoPoloResearchLab/skills#collection-installer).
 Run this command from the collection root to install the runtime alone:
 
 ```bash

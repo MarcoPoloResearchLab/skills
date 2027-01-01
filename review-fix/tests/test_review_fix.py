@@ -60,7 +60,7 @@ OPEN_PR = {
     "state": "OPEN",
     "baseRefName": "master",
     "headRefName": "feature/review-fix",
-    "url": "https://github.com/tyemirov/Smith/pull/42",
+    "url": "https://github.com/MarcoPoloResearchLab/skills/pull/42",
 }
 
 
@@ -81,11 +81,11 @@ def test_parse_pr_ref_accepts_number():
 
 
 def test_parse_pr_ref_accepts_full_url():
-    assert parse_pr_ref("https://github.com/tyemirov/Smith/pull/42") == 42
+    assert parse_pr_ref("https://github.com/MarcoPoloResearchLab/skills/pull/42") == 42
 
 
 def test_parse_pr_ref_accepts_url_with_trailing_path():
-    assert parse_pr_ref("https://github.com/tyemirov/Smith/pull/42/files") == 42
+    assert parse_pr_ref("https://github.com/MarcoPoloResearchLab/skills/pull/42/files") == 42
 
 
 def test_parse_pr_ref_rejects_garbage():
@@ -266,7 +266,7 @@ def test_resolve_pr_with_explicit_base_overrides_pr_base():
 
 def test_resolve_pr_url_form():
     config = resolve_config(
-        flags(pr="https://github.com/tyemirov/Smith/pull/42"),
+        flags(pr="https://github.com/MarcoPoloResearchLab/skills/pull/42"),
         repo_facts(dirty=False, branch="feature/review-fix"),
         pr_fetch=pr_fetch(),
     )

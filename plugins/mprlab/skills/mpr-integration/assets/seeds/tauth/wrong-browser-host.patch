@@ -1,0 +1,11 @@
+--- a/config-ui.yaml
++++ b/config-ui.yaml
+@@ -3,7 +3,7 @@
+     origins:
+       - http://localhost:8080
+     auth:
+-      tauthUrl: http://localhost:8080
++      tauthUrl: http://tauth:8443
+       tenantId: example
+       logoutPath: /auth/logout
+       sessionPath: /auth/session

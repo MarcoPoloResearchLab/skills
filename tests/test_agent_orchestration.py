@@ -205,7 +205,7 @@ def test_canonical_claude_roles_use_builtin_subagents() -> None:
 
 
 def test_agent_runtime_plugin_copy_matches_source() -> None:
-    plugin = ROOT / "plugins/tyemirov/skills/agent-runtime"
+    plugin = ROOT / "plugins/mprlab/skills/agent-runtime"
     ignored = {".DS_Store", "__pycache__"}
     def files(root: Path) -> dict[str, bytes]:
         return {str(p.relative_to(root)): p.read_bytes() for p in root.rglob("*")
@@ -297,7 +297,7 @@ def test_migrated_source_and_plugin_contracts_match() -> None:
     for name in ("gitcommit", "gitrelease", "tidy-folder"):
         path = Path(name) / "agents/runtime.yaml"
         source = (collection / path).read_bytes()
-        assert source == (collection / "plugins/tyemirov/skills" / path).read_bytes()
+        assert source == (collection / "plugins/mprlab/skills" / path).read_bytes()
         data = yaml.safe_load(source)
         assert data["kind"] == "workflow"
         assert data["governance"] == "mprlab-governor"

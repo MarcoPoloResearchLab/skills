@@ -233,4 +233,4 @@ def test_workflow_rejects_an_unsupported_provider(controlled: Controlled, provid
 
 def test_plugin_copy_of_the_provider_files_matches_the_source() -> None:
     for path in ("agent_runtime.py", "provider_run.py", "agents/providers.yaml", "agents/install.toml", "references/providers.md"):
-        assert (ROOT / "plugins/tyemirov/skills/agent-runtime" / path).read_bytes() == (ROOT / "agent-runtime" / path).read_bytes(), path
+        assert (ROOT / "plugins/mprlab/skills/agent-runtime" / path).read_bytes() == (ROOT / "agent-runtime" / path).read_bytes(), path

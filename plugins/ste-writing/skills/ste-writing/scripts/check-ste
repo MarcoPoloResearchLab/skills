@@ -1,0 +1,299 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["markdown-it-py==4.2.0"]
+# ///
+"""Check mechanical ASD-STE100 rules in Markdown technical documents."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Iterable
+
+from markdown_it import MarkdownIt
+from markdown_it.token import Token
+
+
+TASK_MARKER = re.compile(r"^\[(?: |x|X|!|-)\]\s+")
+FIELD_LABEL = re.compile(r"(?m)^([A-Za-z][A-Za-z ]{0,40}):[ \t]*$")
+DESCRIPTION_FIELDS = {"goal", "context", "description", "status"}
+SENTENCE_BREAK = re.compile(r"(?<=[.!?])\s+")
+WORD = re.compile(r"[A-Za-z0-9]+(?:[-_/][A-Za-z0-9.{}]+)*")
+CONTRACTION = re.compile(
+    r"\b(?:can|could|did|does|do|had|has|have|is|might|must|need|should|was|were|will|would)n't\b"
+    r"|\b(?:he|it|she|that|there|they|we|what|who|you)'(?:d|ll|re|s|ve)\b",
+    re.IGNORECASE,
+)
+COMPLEX_VERB = re.compile(
+    r"\b(?:has|have|had)\s+(?:"
+    r"added|approved|been|built|changed|closed|completed|configured|created|deployed|done|failed|"
+    r"found|generated|given|gone|made|merged|opened|passed|published|read|removed|run|seen|sent|"
+    r"updated|used|validated|written|received"
+    r")\b",
+    re.IGNORECASE,
+)
+PROGRESSIVE_VERB = re.compile(r"\b(?:am|is|are|was|were|be|been|being)\s+([A-Za-z]+ing)\b", re.IGNORECASE)
+APPROVED_ING_WORDS = {
+    "during",
+    "lighting",
+    "mating",
+    "missing",
+    "opening",
+    "remaining",
+    "routing",
+    "servicing",
+    "something",
+}
+COMMON_WORD_ERRORS = {
+    "acceptable": "Use 'permitted' or a different sentence construction.",
+    "alternate": "Use 'alternative'.",
+    "avoid": "Use 'prevent' or a different sentence construction.",
+    "ensure": "Use 'make sure'.",
+    "however": "Use 'but'.",
+    "people": "Use 'person' or 'personnel'.",
+    "perform": "Use 'do'.",
+    "portion": "Use 'part'.",
+    "shall": "Use 'must'.",
+    "should": "Preserve the recommendation or condition. Use 'must' only for an existing requirement. Review the meaning.",
+    "therefore": "Use 'thus' or 'as a result'.",
+    "using": "Use 'use' or 'with'.",
+    "utilise": "Use 'use'.",
+    "utilised": "Use 'use'.",
+    "utilises": "Use 'use'.",
+    "utilising": "Use 'use'.",
+    "utilize": "Use 'use'.",
+    "utilized": "Use 'use'.",
+    "utilizes": "Use 'use'.",
+    "utilizing": "Use 'use'.",
+}
+PHRASE_ERRORS = (
+    (
+        re.compile(r"(?:^|\bto\s+|\byou\s+|\bmust\s+|\bcan\s+|\bwill\s+)check\b", re.IGNORECASE),
+        "Use 'make sure', 'measure', 'examine', or 'do a check of' for the applicable meaning.",
+    ),
+    (
+        re.compile(r"(?:^|\bto\s+|\byou\s+|\bmust\s+|\bcan\s+|\bwill\s+)test\b(?!-)", re.IGNORECASE),
+        "Use 'do a test of'.",
+    ),
+    (
+        re.compile(r"(?:^|\bto\s+|\byou\s+|\bmust\s+|\bcan\s+|\bwill\s+)follow\b(?!-)", re.IGNORECASE),
+        "Use 'obey'.",
+    ),
+    (
+        re.compile(r"\b(?:is|are|was|were|be|been)\s+complete\b", re.IGNORECASE),
+        "Use 'completed'.",
+    ),
+)
+
+
+@dataclass(frozen=True)
+class TextUnit:
+    line: int
+    end_line: int
+    text: str
+    procedural: bool
+    kind: str
+    source_text: str
+
+
+@dataclass(frozen=True)
+class Finding:
+    path: str
+    line: int
+    rule: str
+    message: str
+    text: str
+    requires_meaning_review: bool = False
+
+
+def section_modes(values: list[str]) -> dict[str, str]:
+    result: dict[str, str] = {}
+    for value in values:
+        heading, separator, mode = value.rpartition("=")
+        if not separator or not heading.strip() or mode not in {"procedure", "description"}:
+            raise ValueError(f"Invalid section mode: {value}. Use HEADING=procedure or HEADING=description.")
+        result[heading.strip().casefold()] = mode
+    return result
+
+
+def inline_prose(children: list[Token]) -> str:
+    parts: list[str] = []
+    for child in children:
+        if child.type in {"code_inline", "image"}:
+            parts.append(" ITEM ")
+        elif child.type == "text":
+            parts.append(child.content)
+        elif child.type in {"softbreak", "hardbreak"}:
+            parts.append(" ")
+    return "".join(parts)
+
+
+def markdown_units(text: str, mode: str, sections: dict[str, str] | None = None) -> list[TextUnit]:
+    """Parse complete prose blocks with source ranges and section context."""
+    lines = text.splitlines(keepends=True)
+    if lines and lines[0].strip() == "---":
+        for index in range(1, len(lines)):
+            if lines[index].strip() in {"---", "..."}:
+                lines[:index + 1] = ["\n"] * (index + 1)
+                break
+    markdown = MarkdownIt("commonmark").enable("table")
+    tokens = markdown.parse("".join(lines))
+    units: list[TextUnit] = []
+    headings: list[tuple[int, str | None]] = []
+    list_depth = 0
+    quote_depth = 0
+    table_line = 1
+    for index, token in enumerate(tokens):
+        if token.type == "list_item_open":
+            list_depth += 1
+        elif token.type == "list_item_close":
+            list_depth -= 1
+        elif token.type == "blockquote_open":
+            quote_depth += 1
+        elif token.type == "blockquote_close":
+            quote_depth -= 1
+        elif token.type == "tr_open" and token.map:
+            table_line = token.map[0] + 1
+        if token.type != "inline":
+            continue
+        previous = tokens[index - 1]
+        prose = inline_prose(token.children or [])
+        kind = "paragraph"
+        if previous.type == "heading_open":
+            level = int(previous.tag[1:])
+            while headings and headings[-1][0] >= level:
+                headings.pop()
+            headings.append((level, (sections or {}).get(prose.casefold())))
+            kind = "heading"
+        elif previous.type in {"td_open", "th_open"}:
+            kind = "table"
+        elif list_depth:
+            kind = "list"
+            prose = TASK_MARKER.sub("", prose)
+        if quote_depth:
+            continue
+        effective_mode = next((value for _, value in reversed(headings) if value), mode)
+        procedural = effective_mode == "procedure" or (effective_mode == "mixed" and kind == "list")
+        start, end = token.map if token.map else (table_line - 1, table_line)
+        fields = list(FIELD_LABEL.finditer(token.content))
+        if fields:
+            fragments = [(0, fields[0].start(), None)] + [(field.end(), fields[index + 1].start() if index + 1 < len(fields) else len(token.content), field[1].casefold()) for index, field in enumerate(fields)]
+            for beginning, ending, label in fragments:
+                raw = token.content[beginning:ending]
+                leading = len(raw) - len(raw.lstrip())
+                fragment = raw.strip()
+                if not fragment:
+                    continue
+                first_line = start + 1 + token.content[:beginning + leading].count("\n")
+                fragment_prose = TASK_MARKER.sub("", inline_prose(markdown.parseInline(fragment)[0].children or []))
+                fragment_procedural = procedural and not (effective_mode == "mixed" and label in DESCRIPTION_FIELDS)
+                units.append(TextUnit(first_line, first_line + fragment.count("\n"), fragment_prose, fragment_procedural, "paragraph" if label else kind, fragment))
+            continue
+        units.append(TextUnit(start + 1, end, prose, procedural, kind, token.content))
+    return units
+
+
+def mask_counted_elements(text: str) -> str:
+    masked = re.sub(r"`[^`]*`", " ITEM ", text)
+    masked = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", masked)
+    # Quoted source text remains literal. Parenthetical prose remains reviewable.
+    return re.sub(r'"[^"\n]*"', " ITEM ", masked)
+
+
+def word_count(text: str) -> int:
+    return len(WORD.findall(mask_counted_elements(text)))
+
+
+def sentences(text: str) -> list[str]:
+    return [sentence.strip() for sentence in SENTENCE_BREAK.split(text) if sentence.strip()]
+
+
+def unit_findings(path: Path, unit: TextUnit) -> list[Finding]:
+    findings: list[Finding] = []
+    review_text = mask_counted_elements(unit.text).replace("’", "'")
+    if ";" in review_text:
+        findings.append(Finding(str(path), unit.line, "8.1", "Do not use a semicolon.", unit.text))
+    if CONTRACTION.search(review_text):
+        findings.append(Finding(str(path), unit.line, "4.2", "Do not use contractions.", unit.text))
+    lower_words = {word.lower() for word in re.findall(r"[A-Za-z]+", review_text)}
+    for word in sorted(lower_words.intersection(COMMON_WORD_ERRORS)):
+        findings.append(Finding(str(path), unit.line, "dictionary", COMMON_WORD_ERRORS[word], unit.text, True))
+    for pattern, message in PHRASE_ERRORS:
+        if pattern.search(review_text):
+            findings.append(Finding(str(path), unit.line, "dictionary", message, unit.text, True))
+    if COMPLEX_VERB.search(review_text):
+        findings.append(Finding(str(path), unit.line, "3.4", "Do not use a perfect verb form.", unit.text))
+    for match in PROGRESSIVE_VERB.finditer(review_text):
+        if match.group(1).lower() not in APPROVED_ING_WORDS:
+            findings.append(Finding(str(path), unit.line, "3.5", "Do not use a progressive verb form.", unit.text))
+    maximum = 20 if unit.procedural else 25
+    parts = sentences(review_text)
+    if unit.kind == "paragraph" and len(parts) > 6:
+        findings.append(Finding(str(path), unit.line, "6.6", f"Paragraph has {len(parts)} sentences. Maximum is 6.", unit.text))
+    for sentence in parts:
+        count = word_count(sentence)
+        if count > maximum:
+            findings.append(Finding(str(path), unit.line, "5.1" if unit.procedural else "6.3", f"Sentence has {count} words. Maximum is {maximum}.", sentence))
+    return findings
+
+
+def text_findings(path: Path, text: str, mode: str, sections: dict[str, str] | None = None) -> list[Finding]:
+    return [finding for unit in markdown_units(text, mode, sections) for finding in unit_findings(path, unit)]
+
+
+def markdown_paths(paths: Iterable[Path]) -> list[Path]:
+    files: set[Path] = set()
+    for path in paths:
+        resolved = path.resolve()
+        if resolved.is_dir():
+            files.update(item for item in resolved.rglob("*.md") if item.is_file())
+        elif resolved.is_file() and resolved.suffix.lower() == ".md":
+            files.add(resolved)
+        else:
+            raise ValueError(f"Not a Markdown file or directory: {path}")
+    return sorted(files)
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Check mechanical ASD-STE100 rules. The producing agent must do the source review.")
+    parser.add_argument("paths", nargs="+", type=Path, help="Markdown files or directories to check.")
+    parser.add_argument("--mode", choices=("mixed", "procedure", "description"), default="mixed", help="Mixed mode treats list items as procedures. Section modes take precedence.")
+    parser.add_argument("--section-mode", action="append", default=[], metavar="HEADING=MODE", help="Set a heading and its subsections to procedure or description mode.")
+    parser.add_argument("--json", action="store_true", help="Emit machine-readable JSON.")
+    return parser.parse_args()
+
+
+def main() -> int:
+    args = parse_args()
+    try:
+        sections = section_modes(args.section_mode)
+        paths = markdown_paths(args.paths)
+        findings = [finding for path in paths for finding in text_findings(path, path.read_text(encoding="utf-8"), args.mode, sections)]
+    except (ValueError, OSError) as error:
+        if args.json:
+            print(json.dumps({"status": "error", "error": str(error)}))
+        else:
+            print(f"Error: {error}")
+        return 2
+    payload = {"status": "findings" if findings else "checked" if paths else "no_documents", "files": [str(path) for path in paths], "findings": [asdict(finding) for finding in findings], "producer_review_required": True}
+    if args.json:
+        print(json.dumps(payload, indent=2, sort_keys=True))
+    elif not paths:
+        print("No Markdown documents found. No documents were checked.")
+    elif findings:
+        for finding in findings:
+            print(f"{finding.path}:{finding.line}: ASD-STE100 {finding.rule}: {finding.message}")
+            print(f"  {finding.text}")
+        print(f"Found {len(findings)} mechanical ASD-STE100 error(s).")
+    else:
+        print(f"Checked {len(paths)} file(s). No mechanical ASD-STE100 errors found.")
+        print("The producing agent must review the official Part 1 rules and Part 2 dictionary.")
+    return 2 if not paths else 1 if findings else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,15 +1,17 @@
 """Protect the publication boundary of the skills that came from the private collection."""
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 import re
 import subprocess
 
 import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-BUNDLE = ROOT / "plugins/tyemirov/skills"
+BUNDLE = ROOT / "plugins/mprlab/skills"
 SERVICE_SKILLS = ("mediaops-mcp", "mpr-integration", "namesignal", "ste-writing")
 PUBLIC_CONTRACTS = {"ledger.md", "llm-proxy.md", "mpr-ui.md", "pingwin.md", "tauth.md"}
 PRIVATE_REFERENCES = re.compile(
@@ -44,6 +46,43 @@ def test_plugin_bundle_matches_source(skill: str) -> None:
     source = tracked_files(ROOT / skill)
     assert source
     assert tracked_files(BUNDLE / skill) == source
+    assert tracked_files(ROOT / "plugins" / skill / "skills" / skill) == source
+
+
+def test_marketplaces_offer_the_collection_and_each_product() -> None:
+    codex = json.loads((ROOT / ".agents/plugins/marketplace.json").read_text())
+    claude = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())
+    expected = {"mprlab", *SERVICE_SKILLS}
+    for marketplace in (codex, claude):
+        assert marketplace["name"] == "mprlab"
+        assert {plugin["name"] for plugin in marketplace["plugins"]} == expected
+    for plugin in codex["plugins"]:
+        package = ROOT / plugin["source"]["path"]
+        assert json.loads((package / ".codex-plugin/plugin.json").read_text())["name"] == plugin["name"]
+        assert list((package / "skills").glob("*/SKILL.md"))
+    for plugin in claude["plugins"]:
+        skills = plugin.get("skills", ["."])
+        assert all((ROOT / plugin["source"] / skill / "SKILL.md").is_file() for skill in skills)
+
+
+def test_claude_collection_matches_the_deployment_headers() -> None:
+    claude = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())
+    offered = {skill.removeprefix("./") for skill in claude["plugins"][0]["skills"]}
+    permitted = set()
+    for document in ROOT.glob("*/SKILL.md"):
+        deployment = yaml.safe_load(document.read_text().split("---\n")[1])["deployment"]
+        included = {"all", "*", "claude"} & set(deployment.get("include", []))
+        if included or ("exclude" in deployment and "claude" not in deployment["exclude"]):
+            permitted.add(document.parent.name)
+    assert offered == permitted
+
+
+def test_no_document_names_the_previous_repository() -> None:
+    previous = re.compile(rb"tyemirov/(Smith|agentSkills)|plugins/tyemirov/|`tyemirov:")
+    for name, content in tracked_files(ROOT).items():
+        if name.startswith(("evidence/", ".mprlab/", "CHANGELOG.md")) or name == "tests/test_service_skills.py":
+            continue
+        assert not previous.search(content), name
 
 
 def test_integration_publishes_only_service_contracts() -> None:

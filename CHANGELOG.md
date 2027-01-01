@@ -7,6 +7,8 @@ All notable changes to this project will be documented in this file.
 ### Features
 - Add the NameSignal, MediaOps MCP, and MPR Integration skills for Marco Polo
   Research Lab services.
+- Move the collection to `MarcoPoloResearchLab/skills`, rename the plugin to
+  `mprlab`, add a plugin for each product skill, and add Claude Code packages.
 - Add the STE Writing skill with its own review commands for Simplified
   Technical English.
 - Add the portable Simp repository simplification skill for Codex, Claude Code,
