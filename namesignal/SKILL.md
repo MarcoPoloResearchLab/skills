@@ -5,22 +5,38 @@ license: Apache-2.0
 deployment:
   include:
   - all
-compatibility: "Requires a configured NameSignal MCP server, a signed-in NameSignal account, and network access to the NameSignal API."
+compatibility: "Requires an MCP client with Streamable HTTP and OAuth support, a NameSignal account, and network access to the NameSignal API."
 ---
 
 # NameSignal
 
 [NameSignal](https://namesignal.mprlab.com) generates business names from a description and screens each name against its selected sources.
-The MCP server supplies the same operations as the website and uses the same account.
+The hosted MCP server supplies the same operations as the website and uses the same account.
 
 ## Prerequisites
 
-- Use a configured NameSignal MCP server. This skill contains no server executable.
-- Sign in to NameSignal. The server needs `TAUTH_SESSION_COOKIE_NAME` and `NAMESIGNAL_SESSION_COOKIE` in its private process environment.
-- Use `https://namesignal-api.mprlab.com` as the API origin for the hosted service.
-- Never request, show, or record the session value. The user supplies it to the server process.
+Connect the MCP client to `https://namesignal-api.mprlab.com/mcp`. The connection needs no local server, API key, or session cookie.
 
-If the connection is absent, tell the user and direct them to the website. Do not claim a NameSignal result without the service.
+1. Add the server. For Claude Code, the user can run this command:
+
+   ```sh
+   claude mcp add --transport http namesignal https://namesignal-api.mprlab.com/mcp
+   ```
+
+   For Codex, the user can run this command:
+
+   ```sh
+   codex mcp add namesignal --url https://namesignal-api.mprlab.com/mcp
+   ```
+
+   For a different client, add the URL as a Streamable HTTP server with OAuth.
+2. The user signs in and gives consent in the browser. In Claude Code, `/mcp` starts the sign-in. In Codex, `codex mcp login namesignal` starts it.
+3. Call `balance_get` to confirm the account.
+
+The sign-in page offers Google, GitHub, and password sign-in. A user who has only Apple sign-in must first sign in to the website in the same browser.
+The client stores and refreshes its tokens. Never request, show, or record a token or password.
+
+If the connection is absent, tell the user and direct them to these steps or to the website. Do not claim a NameSignal result without the service.
 
 ## Choose the operation
 

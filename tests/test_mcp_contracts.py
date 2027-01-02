@@ -1,12 +1,11 @@
 """Compare the MCP skills with the servers that they describe.
 
-The server tests need a server executable and are skipped without one:
+Each test is skipped until the caller selects its server:
 
-- NAMESIGNAL_MCP_SERVER: path of the NameSignal MCP server.
 - MEDIAOPS_MCP_SERVER: path of the MediaOps command.
-- MCP_HOSTED=1: permit requests to the hosted LLM Proxy endpoint.
+- MCP_HOSTED=1: permit requests to the hosted NameSignal and LLM Proxy endpoints.
 
-Each test uses an invalid identity. No test signs in, uses credits, or starts a job.
+No test supplies a valid identity, signs in, uses credits, or starts a job.
 """
 from __future__ import annotations
 
@@ -24,7 +23,9 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 REPLY_SECONDS = 40
-LLM_PROXY = "https://llm-proxy-api.mprlab.com"
+USER_AGENT = "skills-contract-test"
+NAMESIGNAL = "https://namesignal-api.mprlab.com/mcp"
+LLM_PROXY = "https://llm-proxy-api.mprlab.com/mcp"
 
 
 class Server:
@@ -74,16 +75,6 @@ def executable(variable: str) -> str:
 
 
 @pytest.fixture
-def namesignal(tmp_path: Path):
-    server = Server([executable("NAMESIGNAL_MCP_SERVER"), "--api-origin", "https://namesignal-api.mprlab.com"],
-                    {"PATH": os.environ["PATH"], "HOME": str(tmp_path),
-                     "TAUTH_SESSION_COOKIE_NAME": "app_session_namesignal",
-                     "NAMESIGNAL_SESSION_COOKIE": "invalid-test-session"})
-    yield server
-    server.close()
-
-
-@pytest.fixture
 def mediaops(tmp_path: Path):
     command = executable("MEDIAOPS_MCP_SERVER")
     configuration = tmp_path / "client.yml"
@@ -96,22 +87,6 @@ def mediaops(tmp_path: Path):
 
 def skill_text(skill: str) -> str:
     return "\n".join(path.read_text() for path in sorted((ROOT / skill).rglob("*.md")))
-
-
-def test_namesignal_skill_matches_the_server(namesignal: Server) -> None:
-    tools = namesignal.connect()
-    text = skill_text("namesignal")
-    named = set(re.findall(r"`((?:searches|names|balance|pricing|settings)_[a-z]+)`", text))
-    assert named == set(tools)
-    for tool, arguments in {
-        "searches_create": {"request_id", "business_description", "quoted_names", "quoted_credits"},
-        "names_check": {"request_id", "quoted_names", "quoted_credits"},
-    }.items():
-        assert arguments <= set(tools[tool]["required"])
-        assert all(f"`{argument}`" in text for argument in arguments)
-    result = namesignal.request("tools/call", {"name": "balance_get", "arguments": {}})
-    assert result["isError"] is True
-    assert "sign in" in result["content"][0]["text"].lower()
 
 
 def test_mediaops_skill_matches_the_server(mediaops: Server) -> None:
@@ -127,18 +102,35 @@ def test_mediaops_skill_matches_the_server(mediaops: Server) -> None:
     assert result["structuredContent"]["error"]["code"]
 
 
-def test_hosted_llm_proxy_starts_authorization() -> None:
+def read_json(url: str) -> dict:
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(request, timeout=REPLY_SECONDS) as response:
+        return json.load(response)
+
+
+@pytest.mark.parametrize(("endpoint", "scope"), [(NAMESIGNAL, "namesignal:use"), (LLM_PROXY, "llm-proxy:use")])
+def test_hosted_server_starts_authorization(endpoint: str, scope: str) -> None:
     if os.environ.get("MCP_HOSTED") != "1":
         pytest.skip("MCP_HOSTED does not permit hosted requests")
-    request = urllib.request.Request(f"{LLM_PROXY}/mcp", method="POST", data=b'{"jsonrpc":"2.0","id":1,"method":"ping"}',
-                                     headers={"Content-Type": "application/json", "User-Agent": "skills-contract-test",
+    request = urllib.request.Request(endpoint, method="POST", data=b'{"jsonrpc":"2.0","id":1,"method":"ping"}',
+                                     headers={"Content-Type": "application/json", "User-Agent": USER_AGENT,
                                               "Accept": "application/json, text/event-stream"})
     with pytest.raises(urllib.error.HTTPError) as failure:
         urllib.request.urlopen(request, timeout=REPLY_SECONDS)
     assert failure.value.code == 401
-    metadata = re.search(r'resource_metadata="([^"]+)"', failure.value.headers["WWW-Authenticate"])[1]
-    metadata_request = urllib.request.Request(metadata, headers={"User-Agent": "skills-contract-test"})
-    with urllib.request.urlopen(metadata_request, timeout=REPLY_SECONDS) as response:
-        resource = json.load(response)
-    assert resource["resource"] == f"{LLM_PROXY}/mcp"
-    assert resource["authorization_servers"]
+    challenge = failure.value.headers["WWW-Authenticate"]
+    assert f'scope="{scope}"' in challenge
+    resource = read_json(re.search(r'resource_metadata="([^"]+)"', challenge)[1])
+    assert resource["resource"] == endpoint
+    assert resource["scopes_supported"] == [scope]
+    [issuer] = resource["authorization_servers"]
+    authorization = read_json(f"{issuer}/.well-known/oauth-authorization-server")
+    assert authorization["issuer"] == issuer
+    assert "S256" in authorization["code_challenge_methods_supported"]
+    assert scope in authorization["scopes_supported"], "The authorization server does not accept this resource"
+
+
+def test_namesignal_skill_names_the_hosted_endpoint() -> None:
+    text = skill_text("namesignal")
+    assert set(re.findall(r"https://namesignal-api\.mprlab\.com[^\s`]*", text)) == {NAMESIGNAL}
+    assert "SESSION_COOKIE" not in text

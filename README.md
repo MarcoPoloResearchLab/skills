@@ -167,7 +167,7 @@ These requirements come from the source. Platform execution evidence remains spe
 | [Whip](whip/SKILL.md#compatibility-and-prerequisites) | Python text checkers | Python 3.10+, `uv`. Substantial revisions need independent review. Native documents need editor or API access. |
 | [MediaOps MCP](mediaops-mcp/SKILL.md#prerequisites) | Instructions | Configured MediaOps MCP server, API bearer authentication, and network access. |
 | [MPR Integration](mpr-integration/SKILL.md#prerequisites) | Python and browser helpers | `uv`, Python 3.11+, Bash, Git, configured agent runner. Browser checks add Node 22.12+, npm, and Puppeteer. |
-| [NameSignal](namesignal/SKILL.md#prerequisites) | Instructions | Configured NameSignal MCP server, a signed-in account, and network access. Some operations use credits. |
+| [NameSignal](namesignal/SKILL.md#prerequisites) | Instructions | MCP client with Streamable HTTP and OAuth support, a NameSignal account, and network access. Some operations use credits. |
 
 ## Usage examples
 
@@ -296,14 +296,14 @@ Use `./sync-plugins.sh --help` for options such as `--plugin-parent`,
 
 ### MCP contract tests
 
-These tests compare the NameSignal and MediaOps skills with a real MCP server. They skip each server that you do not select:
+These tests compare the MediaOps skill with a real MCP server and check the sign-in discovery of the hosted NameSignal and LLM Proxy endpoints. They skip each server that you do not select:
 
 ```bash
-NAMESIGNAL_MCP_SERVER=/path/to/mcp-server MEDIAOPS_MCP_SERVER=/path/to/mediaops MCP_HOSTED=1 \
+MEDIAOPS_MCP_SERVER=/path/to/mediaops MCP_HOSTED=1 \
   uv run --with pytest python -m pytest tests/test_mcp_contracts.py
 ```
 
-The tests use an invalid identity. They do not sign in, use credits, or start a job.
+The tests supply no valid identity. They do not sign in, use credits, or start a job.
 
 ## Contributing
 

@@ -7,6 +7,9 @@ All notable changes to this project will be documented in this file.
 ### Features
 - Add the NameSignal, MediaOps MCP, and MPR Integration skills for Marco Polo
   Research Lab services.
+- Connect the NameSignal skill to the hosted MCP endpoint with browser sign-in.
+  The skill no longer uses a local server or a session cookie.
+- Add MCP contract tests for the MediaOps, NameSignal, and LLM Proxy servers.
 - Move the collection to `MarcoPoloResearchLab/skills`, rename the plugin to
   `mprlab`, add a plugin for each product skill, and add Claude Code packages.
 - License the NameSignal, MediaOps MCP, MPR Integration, and STE Writing skills
